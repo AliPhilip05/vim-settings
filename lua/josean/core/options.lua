@@ -6,11 +6,28 @@ local opt = vim.opt -- for conciseness
 opt.relativenumber = true -- show relative line numbers
 opt.number = true -- shows absolute line number on cursor line (when relative number is on)
 
--- tabs & indentation
-opt.tabstop = 2 -- 2 spaces for tabs (prettier default)
-opt.shiftwidth = 2 -- 2 spaces for indent width
-opt.expandtab = true -- expand tab to spaces
+-- tabs & indentation: use literal tab characters, displayed as two columns
+opt.tabstop = 2
+opt.shiftwidth = 2
+opt.softtabstop = 2
+opt.expandtab = false
 opt.autoindent = true -- copy indent from current line when starting a new one
+
+-- Reapply after filetype plugins so every opened file uses the same indentation.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "*",
+  callback = function(args)
+    local buf = args.buf
+    vim.schedule(function()
+      if vim.api.nvim_buf_is_valid(buf) then
+        vim.bo[buf].tabstop = 2
+        vim.bo[buf].shiftwidth = 2
+        vim.bo[buf].softtabstop = 2
+        vim.bo[buf].expandtab = false
+      end
+    end)
+  end,
+})
 
 -- line wrapping
 opt.wrap = false -- disable line wrapping
